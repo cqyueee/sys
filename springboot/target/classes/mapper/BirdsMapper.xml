@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.springboot.mapper.BirdsMapper">
+
+    <select id="selectAll" resultType="org.example.springboot.entity.Birds"
+            parameterType="org.example.springboot.entity.Birds">
+        select * from birds
+        <where>
+            <if test="name != null">and birds.name like concat('%',#{name},'%')</if>
+            <if test="category != null"> and birds.category = #{category}</if>
+        </where>
+        order by birds.id desc
+    </select>
+
+    <select id="selectAllBirds" resultType="org.example.springboot.entity.Birds">
+        SELECT
+        b.*,
+        COUNT(DISTINCT c.id) AS collectCount,
+        (b.count  + COUNT(DISTINCT c.id)) AS hotScore
+        FROM
+        birds b
+        LEFT JOIN
+        collect c ON b.id = c.fid AND c.module = '科普'
+        <where>
+            <if test="name != null">and b.name like concat('%',#{name},'%')</if>
+            <if test="category != null"> and b.category = #{category}</if>
+        </where>
+        GROUP BY
+        b.id
+        ORDER BY
+        hotScore DESC
+    </select>
+
+    <select id="selectCollect" resultType="org.example.springboot.entity.Birds"
+            parameterType="org.example.springboot.entity.Birds">
+        select birds.* from collect
+        left join birds
+        on collect.fid = birds.id
+        <where>
+            collect.module = '科普'
+            <if test="userId != null"> and collect.user_id  = #{userId}</if>
+        </where>
+        order by collect.id desc
+    </select>
+
+    <insert id="insert" parameterType="org.example.springboot.entity.Birds">
+        insert into `birds`(name,picture,time,descr,category,count)
+        values (#{name},#{picture},#{time},#{descr},#{category},#{count})
+    </insert>
+
+    <update id="updateById" parameterType="org.example.springboot.entity.Birds">
+        update `birds` set  name = #{name},picture = #{picture},time = #{time},descr = #{descr},category = #{category},count = #{count}
+        where id = #{id}
+    </update>
+
+</mapper>

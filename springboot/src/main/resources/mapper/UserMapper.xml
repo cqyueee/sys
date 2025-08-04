@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.springboot.mapper.UserMapper">
+
+    <select id="selectAll" resultType="org.example.springboot.entity.User">
+        select * from user
+        <where>
+            <if test="name != null">name like concat('%',#{name},'%')</if>
+        </where>
+        order by id desc
+    </select>
+
+    <insert id="insert" parameterType="org.example.springboot.entity.User">
+        insert into `user`(username,password,role,name, sex, post, age, description,avatar)
+        values (#{username},#{password},#{role},#{name},#{sex},#{post},#{age},#{description},#{avatar})
+    </insert>
+
+    <update id="updateById" parameterType="org.example.springboot.entity.User">
+        update `user` set username = #{username},password = #{password},role = #{role},
+                              name = #{name},sex = #{sex}, post = #{post}, age = #{age}, description= #{description},avatar=#{avatar}
+        where id = #{id}
+    </update>
+
+</mapper>

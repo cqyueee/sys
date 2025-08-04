@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.springboot.mapper.NotebookMapper">
+
+    <select id="selectAll" resultType="org.example.springboot.entity.Notebook">
+        select notebook.*,user.name as userName,user.avatar as avatar
+        from notebook
+        left join user
+        on notebook.user_id = user.id
+        <where>
+            <if test="title != null">and notebook.title like concat('%',#{title},'%')</if>
+            <if test="status != null"> and notebook.status = #{status}</if>
+            <if test="userId != null"> and notebook.user_id = #{userId}</if>
+        </where>
+        order by notebook.id desc
+    </select>
+
+
+    <select id="selectAllNotebook" resultType="org.example.springboot.entity.Notebook">
+        SELECT
+            n.*,
+            u.name AS userName,
+            u.avatar AS avatar,
+            COUNT(DISTINCT l.id) AS likesCount,
+            COUNT(DISTINCT c.id) AS collectCount,
+            (n.count + COUNT(DISTINCT l.id) + COUNT(DISTINCT c.id)) AS hotScore
+        FROM
+            notebook n
+                LEFT JOIN
+            user u ON n.user_id = u.id
+                LEFT JOIN
+            likes l ON n.id = l.fid
+                LEFT JOIN
+            collect c ON n.id = c.fid AND c.module = '笔记'
+        <where>
+            <if test="title != null">and n.title like concat('%',#{title},'%')</if>
+            <if test="status != null"> and n.status = #{status}</if>
+            <if test="userId != null"> and n.user_id = #{userId}</if>
+        </where>
+        GROUP BY
+            n.id
+        ORDER BY
+            hotScore DESC
+    </select>
+
+    <select id="selectById" resultType="org.example.springboot.entity.Notebook">
+        select notebook.*,user.name as userName,user.avatar as avatar
+        from notebook
+        left join user
+        on notebook.user_id = user.id
+        where notebook.id = #{id}
+    </select>
+
+    <select id="selectCollect" resultType="org.example.springboot.entity.Notebook"
+            parameterType="org.example.springboot.entity.Notebook">
+        select notebook.* from collect
+        left join notebook
+        on collect.fid = notebook.id
+        <where>
+            collect.module = '笔记'
+            <if test="userId != null"> and collect.user_id  = #{userId}</if>
+        </where>
+        order by collect.id desc
+    </select>
+
+
+    <insert id="insert" parameterType="org.example.springboot.entity.Notebook">
+        insert into `notebook`(title,cover,date,status,content,user_id,count)
+        values (#{title},#{cover},#{date},#{status},#{content},#{userId},#{count})
+    </insert>
+
+    <update id="updateById" parameterType="org.example.springboot.entity.Notebook">
+        update `notebook` set  title = #{title},cover = #{cover},date = #{date},content = #{content},status = #{status},user_id = #{userId},count = #{count}
+        where id = #{id}
+    </update>
+
+</mapper>
